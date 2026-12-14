@@ -9,7 +9,7 @@ names = ('received', 'cooking', 'ready')
 def state(order_id):
     if not 0 <= order_id < 50:
         return None
-    return names[min(int((time.monotonic() - started) // 5), 2)]
+    return names[int(((time.monotonic() - started) % 15) // 5)]
 
 @app.get('/status')
 def status(order_id: int):
