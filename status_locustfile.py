@@ -10,18 +10,30 @@ class StatusUser(HttpUser):
     def view_status(self):
         order_id = random.randrange(50)
         if VARIANT == 'poll':
+            previous = None
             for i in range(3):
-                self.client.get('/status', params={'order_id': order_id}, name='/status')
+                response = self.client.get('/status', params={'order_id': order_id}, name='/status')
+                data = response.json()
+                if previous is not None and data['status'] != previous:
+                    self.environment.events.request.fire(request_type='OBS', name='/status-staleness',
+                        response_time=(time.monotonic() - data['changed_at']) * 1000,
+                        response_length=0, exception=None)
+                previous = data['status']
                 if i < 2:
                     time.sleep(2)
         else:
             with self.client.get('/stream', params={'order_id': order_id},
                                  name='/stream', stream=True, timeout=12,
                                  catch_response=True) as response:
-                events = 0
+                event_count = 0
                 for line in response.iter_lines():
                     if line.startswith(b'data:'):
-                        events += 1
-                        if events == 2:
+                        event_count += 1
+                        if event_count == 2:
+                            changed_at = float(line.split(b'|')[1])
+                            self.environment.events.request.fire(request_type='OBS',
+                                name='/stream-staleness',
+                                response_time=(time.monotonic() - changed_at) * 1000,
+                                response_length=0, exception=None)
                             break
 
