@@ -16,9 +16,12 @@ class StatusUser(HttpUser):
                     time.sleep(2)
         else:
             with self.client.get('/stream', params={'order_id': order_id},
-                                 name='/stream', stream=True, timeout=8,
+                                 name='/stream', stream=True, timeout=12,
                                  catch_response=True) as response:
+                events = 0
                 for line in response.iter_lines():
                     if line.startswith(b'data:'):
-                        break
+                        events += 1
+                        if events == 2:
+                            break
 
