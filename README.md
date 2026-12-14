@@ -1,6 +1,6 @@
 # SCAD Assignment 3 solutions
 
-AI tool used throughout: OpenAI Codex (GPT-6), 14 December 2026. The raw prompts and outputs appear in `solution.md`. No GitHub repository was created; upload this directory to GitHub if a repository link is required by the instructor.
+AI tool used throughout: OpenAI Codex (GPT-6), 14 December 2026. The prompts and outputs appear in `solution.md`. The code repository is https://github.com/TropicalTalish/scad-assignment-3. Final Locust CSV files and console logs are in `evidence/`.
 
 ## Run
 
